@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>አለ ገበያ ስቶር</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #111829;
+      --card-2: #18223a;
+      --accent: #00e1ff;
+      --accent-2: #8b5cf6;
+      --accent-3: #ff4d94;
+      --text: #f4f7fc;
+      --muted: #9aa7c2;
+      --success: #1fd18b;
+      --danger: #ff5c77;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 225, 255, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.24), transparent 45%),
+        linear-gradient(180deg, #090e1a 0%, #060912 100%);
+      color: var(--text);
+      padding-bottom: 36px;
+    }
+
+    .app { max-width: 540px; margin: 0 auto; padding: 14px; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(17, 24, 41, 0.92); border: 1px solid var(--border);
+      border-radius: 16px; padding: 10px 12px; position: sticky; top: 10px; z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-3));
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.35); }
+    }
+
+    .controls { display: flex; gap: 6px; }
+    button { font-family: inherit; cursor: pointer; border: none; color: var(--text); }
+
+    .pill-btn {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700;
+    }
+
+    .nav-bar { display: flex; align-items: center; gap: 8px; margin: 12px 0; min-height: 34px; }
+    .back-btn {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 700;
+    }
+    .breadcrumb { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .splash-hero {
+      background: linear-gradient(155deg, rgba(0, 225, 255, 0.18), rgba(139, 92, 246, 0.2), var(--card));
+      border: 1px solid rgba(0, 225, 255, 0.35); border-radius: 24px;
+      padding: 42px 20px; text-align: center; display: flex; flex-direction: column;
+      align-items: center; gap: 14px; margin-top: 8px;
+      animation: floatCard 4s ease-in-out infinite;
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .splash-title {
+      margin: 0; font-size: 38px; line-height: 1.1; font-weight: 950;
+      background: linear-gradient(90deg, #fff, var(--accent), var(--accent-3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .splash-sub { margin: 0; font-size: 14px; color: var(--muted); max-width: 350px; }
+
+    .enter-btn {
+      width: 100%; max-width: 320px; margin-top: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101c; font-weight: 900; font-size: 16px; padding: 15px; border-radius: 16px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+    .game-card, .pkg-card, .sub-card {
+      background: linear-gradient(160deg, var(--card), var(--card-2));
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+      text-align: left; display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .game-card:active, .pkg-card:active, .sub-card:active {
+      transform: scale(0.96); border-color: var(--accent);
+    }
+
+    .thumb-box {
+      width: 100%; height: 74px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 950; font-size: 16px; letter-spacing: 0.6px;
+      border: 1px solid rgba(255,255,255,0.12);
+      animation: thumbPulse 3.6s ease-in-out infinite;
+    }
+    @keyframes thumbPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.18); }
+    }
+
+    .
