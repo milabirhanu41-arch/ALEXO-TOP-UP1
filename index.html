@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ALEXO GAME STORE</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #141b2d;
+      --card-2: #1b243b;
+      --accent: #00d2ff;
+      --accent-2: #7b61ff;
+      --text: #f3f6fc;
+      --muted: #9aa6bf;
+      --success: #1fd18b;
+      --danger: #ff5c77;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif;
+      background: radial-gradient(circle at top, #17213a 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 32px;
+    }
+
+    .app { max-width: 540px; margin: 0 auto; padding: 14px; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(20, 27, 45, 0.92); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; position: sticky; top: 10px; z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .controls { display: flex; gap: 6px; }
+    button { font-family: inherit; cursor: pointer; border: none; color: var(--text); }
+
+    .pill-btn {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+    }
+
+    .nav-bar { display: flex; align-items: center; gap: 8px; margin: 12px 0; min-height: 34px; }
+    .back-btn {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 700;
+    }
+    .breadcrumb { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+    .game-card, .pkg-card, .sub-card {
+      background: linear-gradient(160deg, var(--card), var(--card-2));
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+      text-align: left; display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .game-logo {
+      width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
+      border-radius: 10px; background: #0d1322;
+    }
+
+    .pkg-thumb {
+      width: 100%; height: 64px; border-radius: 10px;
+      background: rgba(11, 15, 25, 0.7); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; color: var(--accent);
+      overflow: hidden;
+    }
+    .pkg-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .card-title { font-weight: 700; font-size: 14px; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+    .price-tag { font-weight: 800; color: var(--accent); font-size: 14px; }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+
+    .input {
+      width: 100%; background: #0e1424; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; color: var(--text); font-size: 14px; outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+
+    .primary-btn {
+      width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #08101c; font-weight: 800; font-size: 14px; padding: 12px; border-radius: 12px;
+    }
+
+    .pay-methods { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .pay-card {
+      background: #0e1424; border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; text-align: left;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .pay-card.selected { border-color: var(--success); box-shadow: 0 0 0 1px var(--success); }
+
+    .pay-head { display: flex; align-items: center; gap: 8px; }
+    .pay-logo { width: 28px; height: 28px; flex: 0 0 auto; border-radius: 7px; overflow: hidden; }
+
+    .account-box {
+      background: #0c1220; border: 1px dashed rgba(0, 210, 255, 0.4);
+      border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5;
+    }
+
+    .status-ok { color: var(--success); font-size: 13px; font-weight: 700; }
+    .status-err { color: var(--danger); font-size: 13px; font-weight: 700; }
+
+    .preview-img {
+      width: 100%; max-height: 220px; object-fit: contain;
+      border-radius: 12px; background: #0b0f19; border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" src="./bg-music.mp3" loop preload="auto"></audio>
+
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>ALEXO GAME STORE</span>
+      </div>
+      <div class="controls">
+        <button id="soundBtn" class="pill-btn" type="button">🔊 ON</button>
+        <button id="langBtn" class="pill-btn" type="button">EN / አማ</button>
+      </div>
+    </div>
+
+    <div class="nav-bar">
+      <button id="backBtn" class="back-btn" type="button" style="display:none;">← ተመለስ</button>
+      <div id="breadcrumb" class="breadcrumb">መነሻ</div>
+    </div>
+
+    <div id="view"></div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const bgMusic = document.getElementById("bgMusic");
+    bgMusic.volume = 0.35;
+
+    const LOGOS = {
+      pubg: "./pubg.jpg",
+      ff: "./ff.jpg",
+      cod: "./cod.jpg",
+      tiktok: "./tiktok.jpg"
+    };
+
+    const PAY_SVGS = {
+      cbe: `<svg class="pay-logo" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="8" fill="#5b1f82"/>
+        <circle cx="18" cy="18" r="10" fill="none" stroke="#f5b800" stroke-width="3"/>
+        <path d="M12 18h12" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`,
+      telebirr: `<svg class="pay-logo" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="8" fill="#0095da"/>
+        <path d="M9 21c5-7 13-9 19-6-4 5-10 9-19 6z" fill="#8cc63f"/>
+        <circle cx="25" cy="11" r="3" fill="#ffffff"/>
+      </svg>`
+    };
+
+    const PAYMENTS = [
+      { id: "cbe", label: "1. CBE", account: "1000670104994", holder: "MELAKU MESAY" },
+      { id: "telebirr", label: "2. TELEBIRR", account: "0907981883", holder: "MASAMO" }
+    ];
+
+    const CATALOG = {
+      pubg: {
+        name: { am: "PUBG Mobile", en: "PUBG Mobile" },
+        logo: LOGOS.pubg,
+        badge: "PUBG",
+        idLabel: { am: "የPUBG Player ID ያስገቡ", en: "Enter PUBG Player ID" },
+        categories: {
+          uc: {
+            name: { am: "PUBG UC", en: "PUBG UC" },
+            packages: [
+              { title: "60 UC", price: 200 }, { title: "120 UC", price: 380 },
+              { title: "180 UC", price: 550 }, { title: "325 UC", price: 930 },
+              { title: "385 UC", price: 1100 }, { title: "660 UC", price: 1800 },
+              { title: "720 UC", price: 2000 }, { title: "780 UC", price: 2150 },
+              { title: "985 UC", price: 2750 }, { title: "1,800 UC", price: 4450 },
+              { title: "2,125 UC", price: 5400 }, { title: "3,850 UC", price: 9000 }
+            ]
+          },
+          prime: {
+            name: { am: "Prime", en: "Prime" },
+            packages: [
+              { title: "Prime (1 Month)", price: 200 }, { title: "Prime (3 Months)", price: 650 },
+              { title: "Prime Plus (1 Month)", price: 1800 }, { title: "Prime (12 Months)", price: 2250 },
+              { title: "Prime Plus (6 Months)", price: 10800 }, { title: "Prime Plus (12 Months)", price: 21500 }
+            ]
+          },
+          mythic: {
+            name: { am: "Mythic Emblem", en: "Mythic Emblem" },
+            packages: [{ title: "Mythic Emblem Value Pack", price: 770 }]
+          }
+        }
+      },
+      ff: {
+        name: { am: "Free Fire", en: "Free Fire" },
+        logo: LOGOS.ff,
+        badge: "FF",
+        idLabel: { am: "የFree Fire UID ያስገቡ", en: "Enter Free Fire UID" },
+        packages: [
+          { title: "100 + 10 Diamonds", price: 250 }, { title: "210 + 21 Diamonds", price: 500 },
+          { title: "530 + 53 Diamonds", price: 1000 }, { title: "1080 + 108 Diamonds", price: 2000 },
+          { title: "2200 + 220 Diamonds", price: 3900 }
+        ]
+      },
+      cod: {
+        name: { am: "Call of Duty", en: "Call of Duty" },
+        logo: LOGOS.cod,
+        badge: "COD",
+        idLabel: { am: "የCOD Player ID ያስገቡ", en: "Enter COD Player ID" },
+        packages: [
+          { title: "420 CP", price: 1000 }, { title: "880 CP", price: 2000 },
+          { title: "2,400 CP", price: 5000 }, { title: "5,000 CP", price: 10000 },
+          { title: "10,800 CP", price: 20000 }
+        ]
+      },
+      tiktok: {
+        name: { am: "TikTok Coin", en: "TikTok Coin" },
+        logo: LOGOS.tiktok,
+        badge: "TIKTOK",
+        idLabel: { am: "የTikTok Username ያስገቡ", en: "Enter TikTok Username" },
+        packages: [
+          { title: "100 Coins", price: 300 }, { title: "200 Coins", price: 500 },
+          { title: "250 Coins", price: 620 }, { title: "300 Coins", price: 750 },
+          { title: "500 Coins", price: 1200 }, { title: "800 Coins", price: 1800 },
+          { title: "1,000 Coins", price: 2250 }, { title: "1,500 Coins", price: 3400 },
+          { title: "2,000 Coins", price: 4500 }, { title: "2,500 Coins", price: 5700 },
+          { title: "3,000 Coins", price: 6900 }, { title: "4,000 Coins", price: 8950 }
+        ]
+      }
+    };
+
+    const I18N = {
+      am: {
+        home: "መነሻ", back: "← ተመለስ", chooseCat: "ምድብ ይምረጡ",
+        verifyId: "ID ያረጋግጡ", nextPay: "ወደ ክፍያ ይቀጥሉ",
+        idErr: "እባክዎ ትክክለኛ ID / Username ያስገቡ።", idOk: "ID ተረጋግጧል፦",
+        stepPay: "ደረጃ 2 — ክፍያ", ftLabel: "FT Code ያስገቡ",
+        ssLabel: "ስክሪን ሻት (Screenshot) ይጫኑ", submitOrder: "ትዕዛዝ ያስገቡ",
+        payErr: "የመክፈያ መንገድ፣ FT Code እና ስክሪን ሻት ያስፈልጋሉ።",
+        doneTitle: "ትዕዛዝዎ ተልኳል!", doneSub: "ክፍያዎ ሲረጋገጥ ጥቅሉ ይላካል።", newOrder: "አዲስ ትዕዛዝ"
+      },
+      en: {
+        home: "Home", back: "← Back", chooseCat: "Choose Category",
+        verifyId: "Verify ID", nextPay: "Continue to Payment",
+        idErr: "Please enter a valid ID / Username.", idOk: "Verified ID:",
+        stepPay: "Step 2 — Payment", ftLabel: "Enter FT Code",
+        ssLabel: "Upload Screenshot", submitOrder: "Submit Order",
+        payErr: "Payment method, FT Code, and screenshot are required.",
+        doneTitle: "Order Submitted!", doneSub: "Your top-up will be delivered after verification.", newOrder: "New Order"
+      }
+    };
+
+    let lang = "am";
+    let soundEnabled = true;
+
+    const state = {
+      stack: [{ screen: "home" }], gameId: null, categoryId: null, pkg: null,
+      playerId: "", verified: false, paymentId: "cbe", ftCode: "",
+      screenshotDataUrl: "", orderRef: ""
+    };
+
+    function tryPlayMusic() {
+      if (!soundEnabled) return;
+      bgMusic.play().catch(() => {});
+    }
+
+    function pushScreen(screen) { tryPlayMusic(); state.stack.push({ screen }); render(); }
+    function goBack() { tryPlayMusic(); if (state.stack.length > 1) { state.stack.pop(); render(); } }
+    if (tg && tg.BackButton) tg.BackButton.onClick(goBack);
+
+    function getBreadcrumb() {
+      const t = I18N[lang];
+      const parts = [t.home];
+      if (state.gameId && CATALOG[state.gameId]) parts.push(CATALOG[state.gameId].name[lang]);
+      if (state.gameId === "pubg" && state.categoryId) parts.push(CATALOG.pubg.categories[state.categoryId].name[lang]);
+      const cur = state.stack[state.stack.length - 1].screen;
+      if (cur === "verify") parts.push("ID");
+      if (cur === "payment") parts.push(lang === "am" ? "ክፍያ" : "Payment");
+      if (cur === "done") parts.push(lang === "am" ? "ተጠናቋል" : "Done");
+      return parts.join(" / ");
+    }
+
+    function render() {
+      const t = I18N[lang];
+      const cur = state.stack[state.stack.length - 1].screen;
+      const backBtn = document.getElementById("backBtn");
+      const view = document.getElementById("view");
+
+      backBtn.style.display = state.stack.length > 1 ? "inline-flex" : "none";
+      backBtn.textContent = t.back;
+      document.getElementById("breadcrumb").textContent = getBreadcrumb();
+
+      if (tg && tg.BackButton) {
+        if (state.stack.length > 1) tg.BackButton.show(); else tg.BackButton.hide();
+      }
+
+      if (cur === "home") {
+        view.innerHTML = `
+          <div class="grid-2">
+            ${Object.entries(CATALOG).map(([key, g]) => `
+              <button class="game-card" type="button" onclick="selectGame('${key}')">
+                <img class="game-logo" src="${g.logo}" alt="${g.name[lang]}" onerror="this.style.display='none'" />
+                <div class="card-title">${g.name[lang]}</div>
+              </button>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      if (cur === "categories") {
+        const cats = CATALOG.pubg.categories;
+        view.innerHTML = `
+          <div class="panel">
+            <div class="card-title">${t.chooseCat}</div>
+            <div class="grid-2">
+              ${Object.entries(cats).map(([cid, c]) => `
+                <button class="sub-card" type="button" onclick="selectCategory('${cid}')">
+                  <div class="card-title">${c.name[lang]}</div>
+                  <div class="card-sub">${c.packages.length} ${lang === "am" ? "ጥቅሎች" : "Packages"}</div>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (cur === "packages") {
+        const g = CATALOG[state.gameId];
+        const pkgs = state.gameId === "pubg" ? g.categories[state.categoryId].packages : g.packages;
+        view.innerHTML = `
+          <div class="grid-2">
+            ${pkgs.map((p, i) => `
+              <button class="pkg-card" type="button" onclick="selectPackage(${i})">
+                <div class="pkg-thumb">
+                  <img src="${g.logo}" alt="${g.badge}" onerror="this.remove(); this.parentElement.textContent='${g.badge}';" />
+                </div>
+                <div class="card-title">${p.title}</div>
+                <div class="price-tag">${p.price.toLocaleString()} ETB</div>
+              </button>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      if (cur === "verify") {
+        const g = CATALOG[state.gameId];
+        view.innerHTML = `
+          <div class="panel">
+            <div class="card-title">${state.pkg.title} — ${state.pkg.price.toLocaleString()} ETB</div>
+            <input id="playerIdInput" class="input" type="text" value="${state.playerId}" placeholder="${g.idLabel[lang]}" />
+            <button class="primary-btn" type="button" onclick="verifyId()">${t.verifyId}</button>
+            <div id="idStatus"></div>
+            <button id="toPayBtn" class="primary-btn" type="button" style="display:${state.verified ? "block" : "none"};" onclick="pushScreen('payment')">${t.nextPay}</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (cur === "payment") {
+        const selectedPay = PAYMENTS.find(p => p.id === state.paymentId) || PAYMENTS[0];
+        view.innerHTML = `
+          <div class="panel">
+            <div class="card-title">${t.stepPay}</div>
+            <div class="card-sub">${state.pkg.title} (${state.pkg.price.toLocaleString()} ETB) • ID: ${state.playerId}</div>
+
+            <div class="pay-methods">
+              ${PAYMENTS.map(p => `
+                <button class="pay-card ${p.id === state.paymentId ? "selected" : ""}" type="button" onclick="selectPayment('${p.id}')">
+                  <div class="pay-head">
+                    ${PAY_SVGS[p.id] || ""}
+                    <div class="card-title">${p.label}</div>
+                  </div>
+                  <div class="card-sub">${p.account}</div>
+                </button>
+              `).join("")}
+            </div>
+
+            <div class="account-box">
+              <div class="pay-head">${PAY_SVGS[selectedPay.id] || ""}<strong>${selectedPay.label}</strong></div>
+              <div>Account: <strong>${selectedPay.account}</strong></div>
+              <div>Name: <strong>${selectedPay.holder}</strong></div>
+            </div>
+
+            <label class="card-sub">${t.ftLabel}</label>
+            <input id="ftInput" class="input" type="text" value="${state.ftCode}" placeholder="FT..." oninput="state.ftCode = this.value.trim()" />
+
+            <label class="card-sub">${t.ssLabel}</label>
+            <input id="ssInput" class="input" type="file" accept="image/*" onchange="handleScreenshot(event)" />
+            ${state.screenshotDataUrl ? `<img class="preview-img" src="${state.screenshotDataUrl}" alt="Screenshot" />` : ""}
+
+            <div id="payStatus"></div>
+            <button class="primary-btn" type="button" onclick="submitOrder()">${t.submitOrder}</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (cur === "done") {
+        view.innerHTML = `
+          <div class="panel">
+            <div class="status-ok">✓ ${t.doneTitle}</div>
+            <div class="card-sub">${t.doneSub}</div>
+            <div class="account-box">
+              <div>Ref: <strong>${state.orderRef}</strong></div>
+              <div>Package: <strong>${state.pkg.title} (${state.pkg.price} ETB)</strong></div>
+              <div>ID: <strong>${state.playerId}</strong></div>
+              <div>Payment: <strong>${state.paymentId.toUpperCase()}</strong></div>
+              <div>FT Code: <strong>${state.ftCode}</strong></div>
+            </div>
+            ${state.screenshotDataUrl ? `<img class="preview-img" src="${state.screenshotDataUrl}" alt="Screenshot" />` : ""}
+            <button class="primary-btn" type="button" onclick="resetStore()">${t.newOrder}</button>
+          </div>
+        `;
+      }
+    }
+
+    window.selectGame = function(gameId) { state.gameId = gameId; state.categoryId = null; state.verified = false; pushScreen(gameId === "pubg" ? "categories" : "packages"); };
+    window.selectCategory = function(catId) { state.categoryId = catId; pushScreen("packages"); };
+    window.selectPackage = function(index) {
+      const g = CATALOG[state.gameId];
+      const pkgs = state.gameId === "pubg" ? g.categories[state.categoryId].packages : g.packages;
+      state.pkg = pkgs[index]; state.verified = false; pushScreen("verify");
+    };
+    window.verifyId = function() {
+      tryPlayMusic();
+      const val = document.getElementById("playerIdInput").value.trim();
+      const status = document.getElementById("idStatus");
+      const t = I18N[lang];
+      if (val.length < 3) { state.verified = false; status.innerHTML = `<span class="status-err">${t.idErr}</span>`; return; }
+      state.playerId = val; state.verified = true;
+      status.innerHTML = `<span class="status-ok">${t.idOk} ${val}</span>`;
+      document.getElementById("toPayBtn").style.display = "block";
+    };
+    window.selectPayment = function(payId) { tryPlayMusic(); state.paymentId = payId; render(); };
+    window.handleScreenshot = function(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { state.screenshotDataUrl = reader.result; render(); };
+      reader.readAsDataURL(file);
+    };
+    window.submitOrder = function() {
+      tryPlayMusic();
+      const t = I18N[lang];
+      const ft = (document.getElementById("ftInput")?.value || state.ftCode || "").trim();
+      state.ftCode = ft;
+      const status = document.getElementById("payStatus");
+      if (!state.paymentId || !ft || !state.screenshotDataUrl) { status.innerHTML = `<span class="status-err">${t.payErr}</span>`; return; }
+      state.orderRef = "ALX-" + Date.now().toString().slice(-6);
+      if (tg && tg.sendData) {
+        tg.sendData(JSON.stringify({
+          ref: state.orderRef, game: state.gameId, category: state.categoryId,
+          pkg: state.pkg, playerId: state.playerId, payment: state.paymentId, ftCode: state.ftCode
+        }));
+      }
+      pushScreen("done");
+    };
+    window.resetStore = function() {
+      tryPlayMusic();
+      state.stack = [{ screen: "home" }]; state.gameId = null; state.categoryId = null; state.pkg = null;
+      state.playerId = ""; state.verified = false; state.ftCode = ""; state.screenshotDataUrl = ""; state.orderRef = "";
+      render();
+    };
+
+    document.getElementById("backBtn").addEventListener("click", goBack);
+    document.getElementById("langBtn").addEventListener("click", () => { tryPlayMusic(); lang = lang === "am" ? "en" : "am"; render(); });
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 ON" : "🔇 OFF";
+      if (soundEnabled) tryPlayMusic(); else bgMusic.pause();
+    });
+
+    render();
+    tryPlayMusic();
+  </script>
+</body>
+</html>
